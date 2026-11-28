@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 ASSET_DIRECTORY = PROJECT_ROOT / "assets"
 CHARACTER_DIRECTORY = PROJECT_ROOT / "characters"
 SAVE_DIRECTORY = PROJECT_ROOT / "saves"
