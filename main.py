@@ -8,7 +8,7 @@ def main():
         return 1
     sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
     try:
-        from application.app import run
+        from src.application.app import run
     except ImportError as exc:
         print(f"Pypeople could not import {exc.name or 'a required package'}.")
         print("In the project folder, run: python -m pip install --user -r requirements.txt")
