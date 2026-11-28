@@ -4,6 +4,8 @@ import subprocess
 import sys
 import json
 
+from paths import BUILTIN_CHARACTER_DIRECTORY, CHARACTER_DIRECTORY, IS_FROZEN
+
 
 def character_file_dialog(save, *, title=None, multiple=False):
     title = title or ("Export character" if save else "Import character")
@@ -37,6 +39,13 @@ def character_file_dialog(save, *, title=None, multiple=False):
     import tkinter as tk
     from tkinter import filedialog
 
+    options = {}
+    if IS_FROZEN:
+        if save:
+            CHARACTER_DIRECTORY.mkdir(parents=True, exist_ok=True)
+        directory = CHARACTER_DIRECTORY if CHARACTER_DIRECTORY.is_dir() else BUILTIN_CHARACTER_DIRECTORY
+        options["initialdir"] = str(directory)
+
     try:
         root = tk.Tk()
     except tk.TclError as error:
@@ -52,12 +61,14 @@ def character_file_dialog(save, *, title=None, multiple=False):
                     defaultextension=".json",
                     filetypes=(("JSON files", "*.json"), ("All files", "*.*")),
                     initialfile="character.json",
+                    **options,
                 )
             picker = filedialog.askopenfilenames if multiple else filedialog.askopenfilename
             return picker(
                 parent=root,
                 title=title,
                 filetypes=(("JSON files", "*.json"), ("All files", "*.*")),
+                **options,
             )
         except tk.TclError as error:
             raise OSError("File dialog is unavailable.") from error

@@ -1,4 +1,4 @@
-from paths import LOG_DIRECTORY, PROJECT_ROOT
+from paths import DATA_DIRECTORY, ENV_PATH, LOG_DIRECTORY, PROJECT_ROOT
 import os
 import math
 import pygame
@@ -56,9 +56,8 @@ class Application:
         self.condensed_dialogue = False
 
         # Keys stay in memory; only nonsecret connection preferences are persisted.
-        load_dotenv(
-            PROJECT_ROOT / ".env"
-        )
+        DATA_DIRECTORY.mkdir(parents=True, exist_ok=True)
+        load_dotenv(ENV_PATH)
 
         settings = load_settings()
         self.ollama_model = settings["ollama_model"]

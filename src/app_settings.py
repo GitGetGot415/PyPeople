@@ -47,6 +47,7 @@ def save_settings(npc_trait_mode, voice_rewrites, dialogue_validation, *, max_ll
                 "dialogue_validation": dialogue_validation, "max_llm_requests": max_llm_requests,
                 "provider": provider, "ollama_model": ollama_model, "online_provider": online_provider,
                 "online_profiles": profile_settings(online_profiles if online_profiles is not None else load_profiles(None))}
+    SETTINGS_PATH.parent.mkdir(parents=True, exist_ok=True)
     temporary = SETTINGS_PATH.with_suffix(".json.tmp")
     temporary.write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
     temporary.replace(SETTINGS_PATH)

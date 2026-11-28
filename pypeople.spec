@@ -1,0 +1,46 @@
+from pathlib import Path
+from tkinter import Tcl, TclError
+
+
+try:
+    Tcl()
+except TclError as error:
+    raise SystemExit(f"A working Tcl/Tk installation is required for character file dialogs. {error}") from error
+
+
+root = Path(SPECPATH)
+stock_characters = (
+    "apple_apple.json",
+    "ashley_argon.json",
+    "brad_brick.json",
+    "charlie_cheese.json",
+    "emma_jean.json",
+    "fredrick_fontaine.json",
+    "jasmine_jazz.json",
+    "judy.json",
+)
+data_files = [(str(root / "assets"), "assets"), (str(root / "LICENSE"), ".")]
+data_files.extend((str(root / "characters" / name), "characters") for name in stock_characters)
+
+analysis = Analysis(
+    [str(root / "main.py")],
+    pathex=[str(root), str(root / "src")],
+    datas=data_files,
+)
+archive = PYZ(analysis.pure)
+executable = EXE(
+    archive,
+    analysis.scripts,
+    [],
+    exclude_binaries=True,
+    name="Pypeople",
+    console=False,
+    upx=False,
+)
+distribution = COLLECT(
+    executable,
+    analysis.binaries,
+    analysis.datas,
+    name="Pypeople",
+    upx=False,
+)

@@ -6,7 +6,8 @@ def main():
     if sys.version_info < (3, 11):
         print("Pypeople requires Python 3.11 or newer.")
         return 1
-    sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+    if not getattr(sys, "frozen", False):
+        sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
     try:
         from src.application.app import run
     except ImportError as exc:

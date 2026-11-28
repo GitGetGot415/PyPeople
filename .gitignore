@@ -7,3 +7,6 @@ characters/random_2.json
 characters/generated/
 saves/
 logs/
+
+dist/*
+!build_release.py
