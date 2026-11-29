@@ -1,5 +1,7 @@
 # PyPeople
 
+![Title.png](assets/docs/drawings/Title.png)
+
 PyPeople is a pixel-art social simulation built with Python and Pygame. Residents live in an apartment building and share a garden with an apple tree and a talking snake.
 
 [Run from source](#run-from-source)
@@ -73,11 +75,3 @@ python main.py
 1. Open **Settings** and choose a [model provider](#models-and-api), then select **Save & Back**.
 2. Select **New Sim** and choose **Spectator** or **Player**.
 3. Set up your residents and select **Start game**.
-
-### Spectator mode
-
-Watch residents go about their day and strike up conversations on their own. Click a resident who's already talking to read the live exchange, or open **Stats** → **Conversations** to revisit recorded dialogue.
-
-### Player mode
-
-Explore the garden and apartment building. Click a resident or the snake to approach them, then try asking what they've seen in the garden. You can also visit the apple tree and gather apples.
