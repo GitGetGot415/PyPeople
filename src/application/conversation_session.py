@@ -346,9 +346,10 @@ class ConversationSession:
             return
         request = self.player_request(npc)
         if request is None:
-            from simulation.player_story import starting_player_opening
+            from simulation.player_story import prepare_welcome
             from dialogue.models import ActionResponse
-            opening = starting_player_opening(self.simulation, npc) if call["kind"] == "introduction" else ""
+            opening = (prepare_welcome(self.simulation, npc, self.simulation.player)
+                       if call["kind"] == "introduction" else "")
             if not opening and self.provider == "online" and not self.api_key:
                 self.notice("Add an API key in Settings so residents can prepare conversations.")
                 self.end_player_conversation("No provider is available for the opening.")

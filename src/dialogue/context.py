@@ -1,6 +1,7 @@
 import re
 from copy import deepcopy
 from constants import PLAYER_NAME_TAG, SNAKE_NAME, FOOD_REQUEST_TURN_COUNT, OPINION_BANDS, COLD_OPINION
+from dialogue.arrival import ORIENTATION_OPENING_TASK, ORIENTATION_REPLY_TASK
 from dialogue.rules import (
     is_name_reference, name_pattern, named_context, validate_base_prose, validate_opinion_reason,
 )
@@ -339,6 +340,10 @@ def resident_turn_snapshot(snapshot, draft, *, role=None, assessment=False, than
                    situation=private.get("situation", {}), concern=deepcopy(private.get("concern")),
                    opinion_of_listener=private.get("opinions", {}).get(partner["name"]))
     speaker["area_knowledge"] = deepcopy(person.get("area_knowledge", {}))
+    if snapshot.get("arrival_welcome"):
+        starting_experience = person.get("private_context", {}).get("starting_experience")
+        if starting_experience:
+            speaker["starting_experience"] = starting_experience
     for field in ("satisfaction", "daily_satisfaction_loss", "starves_next_day", "food_urgent"):
         if field in person:
             speaker[field] = person[field]
@@ -400,14 +405,7 @@ def resident_turn_snapshot(snapshot, draft, *, role=None, assessment=False, than
         if person.get("location", "garden") == "garden" and "tree_fruit" in person:
             state["environment"]["tree"] = dict(fruit=person["tree_fruit"], available_fruit=person["tree_available_fruit"])
     if orientation:
-        state["task"] = ("Welcome the newcomer and explain the known garden, apartment layout and practical routes. "
-                         "Give concrete layout details now; this is the first welcome explanation, not a repeated tour or earlier conversation. "
-                         "Use only your supplied familiarity and what has actually been said in this conversation. "
-                         "Do not suggest exploring for clues, new places or exits. "
-                         "Names are visible on floating tags. The cause of arrival and a way back to the former world remain unknown. "
-                         if index == 0 else
-                         "Answer the partner's actual point about arrival or surroundings and respond to their practical suggestion. "
-                         "Use visible name tags without requiring introductions.")
+        state["task"] = ORIENTATION_OPENING_TASK if index == 0 else ORIENTATION_REPLY_TASK
     elif snapshot.get("food_confrontation"):
         state["task"] = ("Raise the specific sourced grievance in account_focus and ask for an apple now. "
                          "Explain your own immediate starvation risk. A promise for tomorrow cannot feed you before the day changes. "

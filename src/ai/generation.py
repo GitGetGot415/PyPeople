@@ -495,9 +495,8 @@ def _resident_exchange(snapshot, validated_request, retain, report):
     def turn(index, closing):
         state = dialogue_context.resident_turn_snapshot(snapshot, draft, closing=closing)
         if index == 0 and snapshot.get("arrival_welcome"):
-            from simulation.autonomy import JUDY_ARRIVAL_OPENING
             opening = ResidentTurnResponse(parts=[dict(
-                text=JUDY_ARRIVAL_OPENING.format(name=snapshot["initiator"]["character"]["Name"]),
+                text=snapshot["_arrival_opening"],
                 emotion=dict(name="happy", intensity=25))])
             speech = validate_response(opening.model_dump_json(), state)
         else:

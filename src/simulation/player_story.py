@@ -1,25 +1,13 @@
-"""Authored events for new Player games; ordinary simulation dialogue stays generated."""
+"""Judy's arrival story and the incoming introduction in Player mode."""
 
+from dialogue.arrival import (
+    PLAYER_WELCOME_REASON, STARTING_ENCOUNTER_SUMMARY, STARTING_EXPERIENCE, welcome_text,
+)
 from simulation.player_records import PlayerCallReason
-from constants import SNAKE_NAME, STARTING_DAY, CONVERSATION_COMPLETED
+from constants import ARRIVAL_LOCATION, STARTING_DAY, CONVERSATION_COMPLETED
 
 
 PLAYER_START_ENCOUNTER = "player-start-encounter"
-INTRODUCTION_REASON = (
-    "Start our first conversation: greet the player and discuss arriving here. "
-    "We have not met before; their floating tag already shows their name."
-)
-JUDY_OPENING = (
-    "Oh! Hi, I'm {name}. Sorry, I wasn't expecting anyone else to come up in the elevator. "
-    "I arrived here yesterday, and you're the first other person I've seen here, aside from the snake. "
-    "It called this place purgatory. I don't know what to make of that, but after a whole day "
-    "on my own, I started wondering whether it was just for me. My own private purgatory. "
-    "Though I suppose all those empty rooms should have been a clue that someone else might turn up. "
-    "I feel a little silly now. Mostly relieved, honestly. It's good to have someone else here. "
-    "I've looked through every nook and cranny in this world, and aside from this apartment building and the garden outside... "
-    "There genuinely appears to be nothing else. This is it. "
-    "Anyways, how are you holding up?"
-)
 
 
 def starting_encounter(world, resident_id=None):
@@ -30,35 +18,40 @@ def starting_encounter(world, resident_id=None):
 
 
 def starting_dialogue_context(world, resident_id):
-    """Keep the authored conversation clear when answering questions about the snake."""
-    if starting_encounter(world, resident_id) is None:
+    return STARTING_EXPERIENCE if starting_encounter(world, resident_id) else ""
+
+
+def remember_starting_encounter(world, resident):
+    from simulation.social.information import add_fact
+
+    if starting_encounter(world, resident.id) is None:
+        add_fact(world, "snake_claim", world.snake, resident, PLAYER_START_ENCOUNTER, None,
+                 STARTING_ENCOUNTER_SUMMARY.format(resident=resident.name), [resident, world.snake])
+
+
+def prepare_welcome(world, greeter, newcomer):
+    """Choose the opening from the starting roster and committed conversation history."""
+    # Starting residents already know Judy, including those who left before this welcome.
+    met = {person.id for person in (*world.npcs, *world.archived) if person.arrival_day == STARTING_DAY}
+    for record in world.history:
+        if record.includes(greeter) and any(turn.speaker_id == greeter.id and turn.text.strip() != "?"
+                                            for turn in record.turns):
+            met.update(record.participant_ids)
+    met.difference_update((greeter.id, world.snake.id))
+    if newcomer.id in met:
         return ""
-    return (
-        f"The snake the player is referring to IS {SNAKE_NAME}, the python wandering the garden. "
-        "There is only one snake here, not a separate snake and a human resident. "
-        f"Before this player arrived, you had a spoken conversation with {SNAKE_NAME}. "
-        "You could read its floating name tag and heard its claimed divine role. You already know it speaks. At that meeting you "
-        "had not yet seen another human here. Recall that conversation "
-        "when asked about the snake, rather than describing an unfamiliar animal you have only watched. "
-        "You took no apple in that meeting. You may still doubt its divine claims."
-    )
+    if not met:
+        remember_starting_encounter(world, greeter)
+    return welcome_text(greeter.character["Name"], len(met), world.day - greeter.arrival_day)
 
 
 def prepare_player_start(world):
     """Set the player's arrival day and give Judy her prior encounter."""
-    from simulation.social.information import add_fact
+    from simulation.maps import door_point
 
     resident = world.npcs[0]
-    add_fact(world, "snake_claim", world.snake, resident, PLAYER_START_ENCOUNTER, None,
-             f"{resident.name} arrived in the garden and met {SNAKE_NAME}, the python wandering the garden. "
-             "No apple was taken. "
-             f"{SNAKE_NAME} described itself as a divine messenger and called this place purgatory; "
-             f"{resident.name} heard these claims without knowing whether they are true. "
-             f"At that time, {resident.name} had seen no other human here.",
-             [resident, world.snake])
+    remember_starting_encounter(world, resident)
     world.day = STARTING_DAY + len(world.npcs)
-    from constants import ARRIVAL_LOCATION
-    from simulation.maps import door_point
     resident.location = ARRIVAL_LOCATION
     resident.x, resident.y = door_point(resident.room_number)
 
@@ -68,7 +61,7 @@ def start_player_introduction(world):
 
     judy = world.npcs[0]
     start_call(world, judy, PlayerCallReason(key=f"introduction:{judy.id}", kind="introduction",
-                               reference=world.player.id, reason=INTRODUCTION_REASON))
+                               reference=world.player.id, reason=PLAYER_WELCOME_REASON))
 
 
 def valid_introduction_call(world, npc, call, *, interaction):
@@ -76,25 +69,6 @@ def valid_introduction_call(world, npc, call, *, interaction):
             and starting_encounter(world, npc.id) is not None
             and bool(interaction and interaction.kind == "resident"
                      and interaction.npc_id == npc.id and interaction.incoming))
-
-
-def starting_player_opening(world, npc):
-    """The one-time story opening is prepared before Judy approaches the player."""
-    if (starting_encounter(world, npc.id) is not None
-            and not any(previous.between(world.player, npc)
-                        and any(turn.speaker_id == npc.id for turn in previous.turns)
-                        for previous in world.history)):
-        # Include archived residents: the choice describes who was present at
-        # the start, even if someone leaves before the introduction happens.
-        starting_npcs = [person for person in (*world.npcs, *world.archived)
-                         if person.arrival_day == STARTING_DAY]
-        if len(starting_npcs) == 1:
-            opening = JUDY_OPENING
-        else:
-            from simulation.autonomy import JUDY_ARRIVAL_OPENING
-            opening = JUDY_ARRIVAL_OPENING
-        return opening.format(name=npc.character["Name"])
-    return ""
 
 
 def player_question_opening(world, npc):

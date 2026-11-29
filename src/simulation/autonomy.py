@@ -2,6 +2,7 @@
 
 import math
 from simulation.activity import Behavior
+from dialogue.arrival import ORIENTATION_TOPIC
 from dialogue.history import memory_bias
 from constants import (
     APPLE_SATISFACTION, DECISION_SECONDS, MOVEMENT_SPEED, SOCIAL_PARTNER_RANDOMNESS, SOCIAL_START,
@@ -18,16 +19,6 @@ from simulation.social.relationships import (
 )
 from simulation.social.context import pair_objective
 from simulation.social.promises import pending_promises
-
-
-JUDY_ARRIVAL_OPENING = (
-    "Hi, I'm {name}. Arriving here can be a lot to take in. "
-    "You have a room in this building; the elevator connects the floors. "
-    "The garden is outside through the first-floor exit, across the bridge. "
-    "There's an apple tree there, and you can pick from it when there's fruit. "
-    "That's all I've found here: the building and the garden. "
-    "I don't know why we're here, or how to leave. How are you holding up?"
-)
 
 
 def arrival_greeter(world, *, include_archived=False):
@@ -82,8 +73,7 @@ def greet_arrivals(world):
     if not world.company_available(newcomer, allow_arrival=True):
         return
     try:
-        world.start_conversation(greeter, newcomer,
-            f"Welcome {newcomer.name} and explain the known garden, apartment rooms and routes. Do not propose exploring for discoveries.",
+        world.start_conversation(greeter, newcomer, ORIENTATION_TOPIC.format(newcomer=newcomer.name),
             origin="autonomous", opening_kind="orientation")
     except ValueError:
         return

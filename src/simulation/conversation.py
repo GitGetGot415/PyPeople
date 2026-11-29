@@ -377,6 +377,13 @@ class Conversation(ResidentProgress):
 
     def snapshot(self, tree, npcs):
         from simulation.autonomy import arrival_greeter
+        from simulation.player_story import prepare_welcome
+
+        world = self.initiator.world
+        arrival_opening = ""
+        if (self.opening_kind == "orientation" and self.initiator is arrival_greeter(world)
+                and self.recipient.arrival_day > STARTING_DAY):
+            arrival_opening = prepare_welcome(world, self.initiator, self.recipient)
         if self.arrived and self.active:
             from simulation.interactions import observe_conversation
             observe_conversation(self.initiator.world, self.record, self.initiator, self.recipient)
@@ -416,8 +423,8 @@ class Conversation(ResidentProgress):
             "food_confrontation": self.food_confrontation,
             "opening_kind": self.opening_kind,
             "arrival_focus": self.opening_kind == "orientation",
-            "arrival_welcome": (self.opening_kind == "orientation" and self.initiator is arrival_greeter(self.initiator.world)
-                                and self.recipient.arrival_day > STARTING_DAY),
+            "arrival_welcome": bool(arrival_opening),
+            "_arrival_opening": arrival_opening,
             "escalation_choices": self.initiator.world.escalation_choices(self),
             "food_request": {"item": "fruit", "quantity": 1, "outcome": self.food_outcome,
                              "reason": self.food_reason, "transferred": False} if self.purpose == "food_request" else None,
