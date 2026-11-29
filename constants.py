@@ -16,7 +16,7 @@ PLAYER_NAME_TAG = "Player"
 # World geometry and resident presentation.
 WORLD_WIDTH = 960
 WORLD_HEIGHT = 460
-GARDEN_FLOOR_ART = "assets/Garden Floor.png"
+GARDEN_FLOOR_ART = "assets/world/garden/Garden Floor.png"
 # Physical maps use feet positions and a small footprint, including indoors.
 GARDEN_LOCATION = "garden"
 HALLWAY_SIZE = (840, 184)
@@ -67,16 +67,20 @@ GARDEN_BUILDING_POINT = (APARTMENT_DOOR_RECT[0] + APARTMENT_DOOR_RECT[2] / 2, AP
 GARDEN_BUILDING_ARRIVAL = (GARDEN_BUILDING_POINT[0], APARTMENT_BASE_Y + 20.0)
 GARDEN_BRIDGE_APPROACH = (GARDEN_BUILDING_POINT[0], 40.0)
 GARDEN_VISIT_POINT = (100.0, 280.0)
-APARTMENT_ART = {"hallway": "assets/Apartment Building Hallway.png",
-                 "room": "assets/Apartment Room.png", "door": "assets/Door.png",
-                 "elevator": "assets/Elevator.png", "bed": "assets/Apartment Bed.png",
-                 "exterior_ground": "assets/Apartment Building Ground Floor.png",
-                 "exterior_upper": "assets/Apartment Building Upper Floor.png",
-                 "apartment_underside": "assets/Apartment Building Underside.png",
-                 "garden_underside": "assets/Garden Underside.png",
-                 "roof": "assets/Apartment Building Roof.png",
-                 "bridge": "assets/Garden Bridge.png",
-                 "exit": "assets/Walk here to Exit.png"}
+APARTMENT_ART = {
+    "hallway": "assets/world/apartment/Apartment Building Hallway.png",
+    "room": "assets/world/apartment/Apartment Room.png",
+    "door": "assets/world/apartment/Door.png",
+    "elevator": "assets/world/apartment/Elevator.png",
+    "bed": "assets/world/apartment/Apartment Bed.png",
+    "exterior_ground": "assets/world/apartment/Apartment Building Ground Floor.png",
+    "exterior_upper": "assets/world/apartment/Apartment Building Upper Floor.png",
+    "apartment_underside": "assets/world/apartment/Apartment Building Underside.png",
+    "garden_underside": "assets/world/garden/Garden Underside.png",
+    "roof": "assets/world/apartment/Apartment Building Roof.png",
+    "bridge": "assets/world/garden/Garden Bridge.png",
+    "exit": "assets/world/apartment/Walk here to Exit.png",
+}
 STARTING_MODE = "spectator"
 ARRIVAL_LOCATION = "hallway:1"
 STARTING_PLAYER_POSITION = ELEVATOR_ARRIVAL

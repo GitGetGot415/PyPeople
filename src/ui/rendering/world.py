@@ -29,7 +29,7 @@ def npc_name_font(size):
 
 @lru_cache(maxsize=None)
 def interaction_bubble(name):
-    path = ASSET_DIRECTORY / f"{name}.png"
+    path = ASSET_DIRECTORY / "ui" / "interaction_bubbles" / f"{name}.png"
     return pygame.image.load(str(path)).convert_alpha()
 
 
@@ -70,7 +70,7 @@ def _active_bubble(npc):
 def tree_artwork():
     global _tree_artwork
     if _tree_artwork is None:
-        asset_dir = ASSET_DIRECTORY
+        asset_dir = ASSET_DIRECTORY / "world" / "garden"
         _tree_artwork = tuple(pygame.image.load(str(asset_dir / name)).convert_alpha()
                               for name in ("Tree.png", "Apple.png"))
     return _tree_artwork

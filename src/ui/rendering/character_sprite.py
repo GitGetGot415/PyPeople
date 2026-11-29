@@ -9,7 +9,7 @@ from persistence.characters import DEFAULT_COLORS, EYE_STYLES, HAIR_STYLES, pars
 @lru_cache(maxsize=16)
 def snake_artwork(facing, frame):
     direction = ("N", "NE", "E", "SE", "S", "SE", "E", "NE")[facing]
-    path = ASSET_DIRECTORY / "snake" / f"{direction}{frame}.png"
+    path = ASSET_DIRECTORY / "characters" / "snake" / f"{direction}{frame}.png"
     artwork = pygame.image.load(str(path)).convert_alpha()
     return pygame.transform.flip(artwork, True, False) if facing > 4 else artwork
 
@@ -37,7 +37,7 @@ class CharacterRenderer:
     _parse_color = staticmethod(parse_color)
 
     def __init__(self):
-        asset_dir = ASSET_DIRECTORY
+        asset_dir = ASSET_DIRECTORY / "characters" / "residents"
         self.body = pygame.image.load(str(asset_dir / "Body.png")).convert_alpha()
         # Both masks come from the original image, keeping the regions separate
         # even when the chosen skin and shirt colors match the other region.
