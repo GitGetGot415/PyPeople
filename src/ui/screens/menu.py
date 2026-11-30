@@ -94,10 +94,9 @@ class MenuScreen:
             205,
             MUTED,
         )
-        draw_centered_text(app.window, "say whatever you want", app.font, 225, MUTED)
         for button in (self.start_button, self.load_button, self.character_button, self.settings_button, self.exit_button):
             button.draw(app.window, app.font)
-        draw_centered_text(app.window, "(no you can't flirt with the ai yet)", app.small_font, 550, MUTED)
+        draw_centered_text(app.window, "Infinite possible conversations!", app.small_font, 550, MUTED)
         if self.message:
             draw_wrapped_text(app.window, self.message, app.small_font, MUTED,
                               (self.content_rect.x, 580, self.content_rect.width, 40))
