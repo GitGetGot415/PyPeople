@@ -34,7 +34,7 @@ SECOND_WELCOME = (
 
 LAYOUT_WELCOME = (
     "Hi, I'm {name}. Arriving here can be a lot to take in. "
-    "I'm sure you're somewhat confused about what's going on here, but worry not! I can help with that."
+    "I'm sure you're somewhat confused about what's going on here, but worry not! I can help with that. "
     + LAYOUT_DIRECTIONS
     + "That's all I've found here: the building and the garden. "
     "I don't know why we're here, or how to leave. How are you holding up?"
