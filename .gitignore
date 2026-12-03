@@ -9,4 +9,5 @@ saves/
 logs/
 
 dist/*
-!build_release.py
+!/dist/build_macos.py
+!/dist/build_windows.py

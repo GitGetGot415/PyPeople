@@ -7,8 +7,11 @@ from pathlib import Path
 IS_FROZEN = getattr(sys, "frozen", False)
 if IS_FROZEN:
     PROJECT_ROOT = Path(sys._MEIPASS)
-    local_app_data = os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local"
-    DATA_DIRECTORY = Path(local_app_data) / "Pypeople"
+    if sys.platform == "darwin":
+        DATA_DIRECTORY = Path.home() / "Library" / "Application Support" / "Pypeople"
+    else:
+        local_app_data = os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local"
+        DATA_DIRECTORY = Path(local_app_data) / "Pypeople"
 else:
     PROJECT_ROOT = Path(__file__).resolve().parents[1]
     DATA_DIRECTORY = PROJECT_ROOT

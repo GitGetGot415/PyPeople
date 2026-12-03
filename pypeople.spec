@@ -1,11 +1,15 @@
 from pathlib import Path
-from tkinter import Tcl, TclError
+import sys
 
 
-try:
-    Tcl()
-except TclError as error:
-    raise SystemExit(f"A working Tcl/Tk installation is required for character file dialogs. {error}") from error
+is_macos = sys.platform == "darwin"
+if not is_macos:
+    from tkinter import Tcl, TclError
+
+    try:
+        Tcl()
+    except TclError as error:
+        raise SystemExit(f"A working Tcl/Tk installation is required for character file dialogs. {error}") from error
 
 
 root = Path(SPECPATH)
@@ -26,6 +30,8 @@ analysis = Analysis(
     [str(root / "main.py")],
     pathex=[str(root), str(root / "src")],
     datas=data_files,
+    # On macOS the character file picker uses osascript.
+    excludes=["tkinter"] if is_macos else [],
 )
 archive = PYZ(analysis.pure)
 executable = EXE(
@@ -41,6 +47,12 @@ distribution = COLLECT(
     executable,
     analysis.binaries,
     analysis.datas,
-    name="Pypeople",
+    name="Pypeople-macos" if is_macos else "Pypeople",
     upx=False,
 )
+if is_macos:
+    app = BUNDLE(
+        distribution,
+        name="Pypeople.app",
+        bundle_identifier="io.github.gitgetgot415.pypeople",
+    )

@@ -63,6 +63,13 @@ At home, residents can make pixel art or compose simple music. Open **Stats** â†
 
 ## Try it out yourself
 
+### Build a desktop release
+
+Run the release builder from the project folder with Python 3.11 or newer.
+
+- **macOS.** Run `python3 dist/build_macos.py` and open `dist/Pypeople.app` from Finder. The build targets the architecture the build Python runs under. The app stores settings, saves, and logs in `~/Library/Application Support/Pypeople`.
+- **Windows.** Run `py dist/build_windows.py`. Launch `dist/Pypeople/Pypeople.exe` and keep it in the `Pypeople` folder with its bundled files.
+
 ### Run from source
 
 Use Python 3.11 or newer and run these commands from the project folder.
