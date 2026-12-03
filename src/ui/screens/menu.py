@@ -43,7 +43,7 @@ class MenuScreen:
         if self.start_button.clicked(event) or self.load_button.clicked(event):
             self.pending_screen = "load_sim" if self.load_button.clicked(event) else "setup"
             if app.provider == "online":
-                self.ai_warning = "" if app.api_key.strip() else f"No {app.online_config.label} API key is configured."
+                self.ai_warning = "" if app.api_key.strip() else f"No API key is configured."
                 if not self.ai_warning:
                     try:
                         app.online_config.validate()
