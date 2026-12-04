@@ -78,18 +78,18 @@ class MenuScreen:
         app.window.fill(GRASS)
         pygame.draw.rect(app.window, PAPER, self.panel_rect, border_radius=BORDER_RADIUS)
         if app.provider == "online":
-            model_name = f"{app.online_config.label} ({app.online_config.model})"
+            model_name = app.online_config.model
         elif app.provider == "ollama":
-            model_name = f"Ollama ({app.ollama_model})"
+            model_name = app.ollama_model
         else:
-            model_name = "No AI selected"
+            model_name = ""
 
         title = app.title_font.render("Pypeople", True, INK)
         app.window.blit(title, title.get_rect(midtop=(self.panel_rect.centerx, 145)))
 
         draw_centered_text(
             app.window,
-            model_name,
+            f"Selected Model: {model_name or 'None'}",
             app.small_font,
             205,
             MUTED,
