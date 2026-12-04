@@ -1,7 +1,7 @@
 import queue
 import threading
 import pygame
-from app_settings import save_settings
+from app_settings import DEFAULT_PROVIDER, save_settings
 from persistence.characters import NPC_TRAIT_MODES
 from ai.ollama import DEFAULT_OLLAMA_MODEL, list_models
 from ai.online import OnlineConfig, PROVIDERS, load_profiles
@@ -59,7 +59,7 @@ class SettingsScreen:
                                      placeholder="Type a model ID")
         self.base_url_input = TextInput((76, 194, 668, 36), max_length=2048, strip_paste=True,
                                         placeholder="https://your-provider.example/v1")
-        self.provider = "online"
+        self.provider = DEFAULT_PROVIDER
         self.online_provider = "gemini"
         self.online_profiles = load_profiles(None)
         self.online_keys = {provider: "" for provider in PROVIDERS}

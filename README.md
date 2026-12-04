@@ -30,7 +30,7 @@ The game records dialogue. What gets said can change what residents believe, how
 
 ## Models and API
 
-- **Local with Ollama.** Select an installed model in **Settings**. Tested options include `llama3`. See the [Ollama model notes](README_model_recommendations.md).
+- **Local with Ollama.** PyPeople starts with `llama3` selected by default. You can choose another installed model in **Settings**. See the [Ollama model notes](README_model_recommendations.md).
 - **Online with an API key.** In **Settings**, choose Google Gemini, OpenAI, Anthropic Claude, or a custom OpenAI-compatible provider and enter your key.
 
 ![Two residents meet and an exclamation bubble appears above them](assets/docs/drawings/4.png)

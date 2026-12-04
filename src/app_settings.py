@@ -10,6 +10,7 @@ from ai.ollama import DEFAULT_OLLAMA_MODEL
 
 SETTINGS_PATH = APP_SETTINGS_PATH
 DEFAULT_NPC_TRAIT_MODE = "normal"
+DEFAULT_PROVIDER = "ollama"
 
 
 def load_settings():
@@ -21,6 +22,7 @@ def load_settings():
         settings = {}
     mode = settings.get("npc_trait_mode")
     limit = settings.get("max_llm_requests")
+    provider = settings.get("provider")
     online_provider = settings.get("online_provider")
     ollama_model = settings.get("ollama_model")
     return {
@@ -28,7 +30,7 @@ def load_settings():
         "voice_rewrites": settings.get("voice_rewrites") if isinstance(settings.get("voice_rewrites"), bool) else True,
         "dialogue_validation": settings.get("dialogue_validation") if isinstance(settings.get("dialogue_validation"), bool) else True,
         "max_llm_requests": limit if type(limit) is int and 1 <= limit <= MAX_CONFIGURABLE_LLM_REQUESTS else MAX_LLM_REQUESTS,
-        "provider": "ollama" if settings.get("provider") == "ollama" else "online",
+        "provider": provider if provider in ("online", "ollama") else DEFAULT_PROVIDER,
         "ollama_model": ollama_model.strip() if isinstance(ollama_model, str) and ollama_model.strip() else DEFAULT_OLLAMA_MODEL,
         "online_provider": online_provider if isinstance(online_provider, str) and online_provider in PROVIDERS else "gemini",
         "online_profiles": load_profiles(settings.get("online_profiles")),
@@ -36,7 +38,7 @@ def load_settings():
 
 
 def save_settings(npc_trait_mode, voice_rewrites, dialogue_validation, *, max_llm_requests=MAX_LLM_REQUESTS,
-                  provider="online", ollama_model=DEFAULT_OLLAMA_MODEL, online_provider="gemini", online_profiles=None):
+                  provider=DEFAULT_PROVIDER, ollama_model=DEFAULT_OLLAMA_MODEL, online_provider="gemini", online_profiles=None):
     if npc_trait_mode not in NPC_TRAIT_MODES:
         raise ValueError(f"Trait mode must be one of: {', '.join(NPC_TRAIT_MODES)}.")
     if type(max_llm_requests) is not int or not 1 <= max_llm_requests <= MAX_CONFIGURABLE_LLM_REQUESTS:
