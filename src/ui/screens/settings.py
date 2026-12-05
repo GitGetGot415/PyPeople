@@ -41,8 +41,8 @@ class SettingsScreen:
         self.previous_model_button = Button((0, 138, 38, 36), "<")
         self.next_model_button = Button((392, 138, 38, 36), ">")
         self.refresh_button = Button((454, 109, 138, 26), "Refresh models")
-        self.parallel_less = Button((626, 145, 32, 32), "-")
-        self.parallel_more = Button((712, 145, 32, 32), "+")
+        self.parallel_less = Button((626, 153, 32, 32), "-")
+        self.parallel_more = Button((712, 153, 32, 32), "+")
         self.cancel_button = Button((260, 638, 140, 36), "Cancel")
         self.save_button = Button((820, 638, 200, 36), "Save & Back")
         self.setup_button = Button((604, 109, 140, 26), "Setup Ollama")
@@ -426,16 +426,18 @@ class SettingsScreen:
                 hint = "Selected model is not installed. Use Setup Ollama to get started, then Refresh models."
             draw_wrapped_text(content, hint, app.small_font, MUTED, (0, 210, 430, 32))
 
-        content.blit(app.font.render("Model threads", True, INK), (454, 152))
+        label = app.font.render("Model threads", True, INK)
+        row_center = self.parallel_less.rect.centery
+        content.blit(label, label.get_rect(midleft=(454, row_center)))
         self._draw_secondary(content, app.font, self.parallel_less, self.parallel_limit > 1)
         self._draw_secondary(content, app.font, self.parallel_more,
                              self.parallel_limit < MAX_CONFIGURABLE_LLM_REQUESTS)
         value = app.font.render(str(self.parallel_limit), True, INK)
-        content.blit(value, value.get_rect(center=(685, 161)))
+        content.blit(value, value.get_rect(center=(685, row_center)))
         thread_hint = "Parallel dialogue requests."
         if self.provider == "ollama":
             thread_hint += f" Set OLLAMA_NUM_PARALLEL to at least {self.parallel_limit}, then restart Ollama."
-        draw_wrapped_text(content, thread_hint, app.small_font, MUTED, (454, 185, 290, 64))
+        draw_wrapped_text(content, thread_hint, app.small_font, MUTED, (454, 193, 290, 56))
 
         content.blit(app.font.render("2. Personalities for random characters", True, INK), (0, 252))
         descriptions = {
