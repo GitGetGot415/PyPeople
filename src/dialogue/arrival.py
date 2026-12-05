@@ -19,8 +19,9 @@ FIRST_WELCOME = (
 )
 
 LAYOUT_DIRECTIONS = (
-    "You have a room in this building; the elevator connects the floors. "
-    "The garden is outside through the first-floor exit, across the bridge. "
+    "You have a room in this building, should be pretty obvious where that is. "
+    "To your left is the elevator. You can use that to go to the top or the bottom floor. "
+    "The garden is outside through the first-floor exit on your right. "
     "There's an apple tree there, and you can pick from it when there's fruit. "
 )
 
@@ -36,7 +37,7 @@ LAYOUT_WELCOME = (
     "Hi, I'm {name}. Arriving here can be a lot to take in. "
     "I'm sure you're somewhat confused about what's going on here, but worry not! I can help with that. "
     + LAYOUT_DIRECTIONS
-    + "That's all I've found here: the building and the garden. "
+    + "That's all I've found here, the building and the garden. "
     "I don't know why we're here, or how to leave. How are you holding up?"
 )
 
