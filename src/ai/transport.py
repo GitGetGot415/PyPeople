@@ -3,13 +3,10 @@
 import json
 import re
 import unicodedata
-import anthropic
 import httpx
 from contextlib import contextmanager
 from dataclasses import dataclass
 from time import monotonic
-from google import genai
-from google.genai import errors, types
 from pydantic import ValidationError
 from dialogue.errors import RequestError, InvalidResponseError, StreamRepetitionError
 from constants import (
@@ -116,7 +113,7 @@ def _api_error_message(exc, model):
     return "Gemini could not process this request. Check model access or try another message."
 
 
-def _anthropic_error_message(exc):
+def _anthropic_error_message(exc, anthropic):
     # Classify by exception type only; never display or log provider text.
     if isinstance(exc, anthropic.APITimeoutError):
         return "Claude timed out. Check your connection and try again."
@@ -172,7 +169,7 @@ def _transport_messages(request):
     return messages
 
 
-def _gemini_contents(messages):
+def _gemini_contents(messages, types):
     if len(messages) == 1:
         return messages[0]["content"]
     contents = []
@@ -191,6 +188,10 @@ def provider_errors(provider, model, online_config=OnlineConfig()):
     """Keep provider-specific error wording around I/O and shared validation."""
     if provider == "online" and online_config.provider == "gemini":
         try:
+            from google.genai import errors
+        except ImportError:
+            raise RequestError("Could not load the Gemini SDK. Check the google-genai installation.") from None
+        try:
             yield
         except (RequestError, InvalidResponseError):
             raise
@@ -206,11 +207,15 @@ def provider_errors(provider, model, online_config=OnlineConfig()):
             raise RequestError("Could not get a reply from Gemini. Check your connection or try again.") from None
     elif provider == "online" and online_config.provider == "anthropic":
         try:
+            import anthropic
+        except ImportError:
+            raise RequestError("Could not load the Claude SDK. Check the anthropic installation.") from None
+        try:
             yield
         except (RequestError, InvalidResponseError):
             raise
         except anthropic.APIError as exc:
-            raise RequestError(_anthropic_error_message(exc)) from None
+            raise RequestError(_anthropic_error_message(exc, anthropic)) from None
         except (ValidationError, ValueError):
             raise RequestError("Claude returned an invalid action or reply. Try again.") from None
         except (TimeoutError, httpx.TimeoutException):
@@ -272,7 +277,10 @@ def _completed_text(label, chunks, *, incomplete, finished):
 
 
 def request_gemini(api_key, prepared, settings, model):
-    contents = _gemini_contents(_transport_messages(prepared))
+    from google import genai
+    from google.genai import types
+
+    contents = _gemini_contents(_transport_messages(prepared), types)
     with genai.Client(
         api_key=api_key,
         vertexai=False,
@@ -331,6 +339,8 @@ def request_online(api_key, prepared, settings, config):
 
 
 def request_anthropic(api_key, prepared, settings, model):
+    import anthropic
+
     messages = _transport_messages(prepared)
     if messages and messages[-1]["role"] == "assistant":
         # Current Claude models reject a trailing assistant turn (prefill).

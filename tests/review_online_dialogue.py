@@ -12,7 +12,7 @@ from unittest.mock import patch
 from conversation_cases import resident_case
 from dialogue import context as dialogue_context
 from dialogue.models import ResidentTurnResponse
-from ai import generation, transport
+from ai import generation
 from ai.debug import RequestCancelled, RequestControl, capture_output, RequestLog
 from ai.online import OnlineConfig, load_profiles
 
@@ -76,6 +76,8 @@ def observations():
     compatible("malformed_stream", profiles["custom"], log_stream=True, malformed=True)
     compatible("cancelled_dialogue", profiles["custom"], log_stream=True, cancel=True)
 
+    from google.genai import types
+
     gemini_calls = []
 
     @contextmanager
@@ -83,12 +85,12 @@ def observations():
         def generate(**request):
             gemini_calls.append(dict(model=request["model"], contents_type=type(request["contents"]).__name__))
             part = SimpleNamespace(text=raw, thought=False)
-            candidate = SimpleNamespace(finish_reason=transport.types.FinishReason.STOP,
+            candidate = SimpleNamespace(finish_reason=types.FinishReason.STOP,
                                         content=SimpleNamespace(parts=[part]))
             yield SimpleNamespace(prompt_feedback=None, candidates=[candidate])
         yield SimpleNamespace(models=SimpleNamespace(generate_content_stream=generate), close=lambda: None)
 
-    with patch("ai.transport.genai.Client", gemini_client):
+    with patch("google.genai.Client", gemini_client):
         try:
             config = OnlineConfig(model="selected-gemini-model")
             result = generation._provider_request("online", "review-key", "", state, "unused", online_config=config)

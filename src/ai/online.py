@@ -9,7 +9,7 @@ NATIVE_PROVIDERS = ("gemini", "anthropic")
 PROVIDERS = {
     "gemini": ("Google Gemini", "gemini-2.5-flash", "", "GEMINI_API_KEY"),
     "openai": ("OpenAI", "gpt-4.1-mini", "https://api.openai.com/v1", "OPENAI_API_KEY"),
-    "anthropic": ("Anthropic Claude", "claude-opus-5-5", "", "ANTHROPIC_API_KEY"),
+    "anthropic": ("Anthropic Claude", "claude-sonnet-5-5", "", "ANTHROPIC_API_KEY"),
     "custom": ("Custom / OpenAI-compatible", "", "", ""),
 }
 
