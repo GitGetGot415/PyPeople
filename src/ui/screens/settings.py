@@ -37,7 +37,7 @@ class SettingsScreen:
             for index, (provider, (label, _, _, _)) in enumerate(PROVIDERS.items())
         }
         self.provider_menu_open = False
-        self.test_button = Button((572, 152, 172, 36), "Test connection")
+        self.test_button = Button((292, 152, 138, 36), "Test connection")
         self.previous_model_button = Button((0, 138, 38, 36), "<")
         self.next_model_button = Button((392, 138, 38, 36), ">")
         self.refresh_button = Button((454, 109, 138, 26), "Refresh models")
@@ -49,7 +49,7 @@ class SettingsScreen:
         self.voice_rewrite_button = Button((626, 382, 118, 34), "")
         self.validation_button = Button((626, 434, 118, 34), "")
         self.key_input = TextInput(
-            (76, 152, 480, 36),
+            (76, 152, 206, 36),
             max_length=4096,
             secret=True,
             strip_paste=True,
@@ -57,7 +57,7 @@ class SettingsScreen:
         )
         self.model_input = TextInput((454, 110, 290, 34), max_length=256, strip_paste=True,
                                      placeholder="Type a model ID")
-        self.base_url_input = TextInput((76, 194, 668, 36), max_length=2048, strip_paste=True,
+        self.base_url_input = TextInput((76, 194, 354, 36), max_length=2048, strip_paste=True,
                                         placeholder="https://your-provider.example/v1")
         self.provider = DEFAULT_PROVIDER
         self.online_provider = "gemini"
@@ -284,10 +284,10 @@ class SettingsScreen:
             self.change_model(1)
         elif self.provider == "ollama" and self.refresh_button.clicked(event):
             self.refresh_models()
-        elif self.provider == "ollama" and self.parallel_less.clicked(event):
+        elif self.parallel_less.clicked(event):
             self.parallel_limit = max(1, self.parallel_limit - 1)
             self.error = ""
-        elif self.provider == "ollama" and self.parallel_more.clicked(event):
+        elif self.parallel_more.clicked(event):
             self.parallel_limit = min(MAX_CONFIGURABLE_LLM_REQUESTS, self.parallel_limit + 1)
             self.error = ""
         elif self.provider == "ollama" and self.setup_button.clicked(event):
@@ -405,7 +405,7 @@ class SettingsScreen:
                     hint += " Get a key at platform.claude.com."
                 else:
                     hint += " Get a key from your OpenAI API account."
-                hint_rect = (0, 196, 744, 48)
+                hint_rect = (0, 196, 430, 48)
             draw_wrapped_text(content, hint, app.small_font, MUTED, hint_rect)
         else:
             index = self.models.index(self.ollama_model) + 1
@@ -425,16 +425,17 @@ class SettingsScreen:
             if not hint and not installed:
                 hint = "Selected model is not installed. Use Setup Ollama to get started, then Refresh models."
             draw_wrapped_text(content, hint, app.small_font, MUTED, (0, 210, 430, 32))
-            content.blit(app.font.render("Ollama threads", True, INK), (454, 152))
-            self._draw_secondary(content, app.font, self.parallel_less, self.parallel_limit > 1)
-            self._draw_secondary(content, app.font, self.parallel_more,
-                                 self.parallel_limit < MAX_CONFIGURABLE_LLM_REQUESTS)
-            value = app.font.render(str(self.parallel_limit), True, INK)
-            content.blit(value, value.get_rect(center=(685, 161)))
-            draw_wrapped_text(content,
-                              f"Parallel dialogue requests. Set OLLAMA_NUM_PARALLEL to at least "
-                              f"{self.parallel_limit}, then restart Ollama.",
-                              app.small_font, MUTED, (454, 185, 290, 64))
+
+        content.blit(app.font.render("Model threads", True, INK), (454, 152))
+        self._draw_secondary(content, app.font, self.parallel_less, self.parallel_limit > 1)
+        self._draw_secondary(content, app.font, self.parallel_more,
+                             self.parallel_limit < MAX_CONFIGURABLE_LLM_REQUESTS)
+        value = app.font.render(str(self.parallel_limit), True, INK)
+        content.blit(value, value.get_rect(center=(685, 161)))
+        thread_hint = "Parallel dialogue requests."
+        if self.provider == "ollama":
+            thread_hint += f" Set OLLAMA_NUM_PARALLEL to at least {self.parallel_limit}, then restart Ollama."
+        draw_wrapped_text(content, thread_hint, app.small_font, MUTED, (454, 185, 290, 64))
 
         content.blit(app.font.render("2. Personalities for random characters", True, INK), (0, 252))
         descriptions = {
