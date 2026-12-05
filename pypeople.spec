@@ -34,25 +34,36 @@ analysis = Analysis(
     excludes=["tkinter"] if is_macos else [],
 )
 archive = PYZ(analysis.pure)
-executable = EXE(
-    archive,
-    analysis.scripts,
-    [],
-    exclude_binaries=True,
-    name="Pypeople",
-    console=False,
-    upx=False,
-)
-distribution = COLLECT(
-    executable,
-    analysis.binaries,
-    analysis.datas,
-    name="Pypeople-macos" if is_macos else "Pypeople",
-    upx=False,
-)
-if is_macos:
-    app = BUNDLE(
-        distribution,
-        name="Pypeople.app",
-        bundle_identifier="io.github.gitgetgot415.pypeople",
+if sys.platform == "win32":
+    executable = EXE(
+        archive,
+        analysis.scripts,
+        analysis.binaries,
+        analysis.datas,
+        name="Pypeople",
+        console=False,
+        upx=False,
     )
+else:
+    executable = EXE(
+        archive,
+        analysis.scripts,
+        [],
+        exclude_binaries=True,
+        name="Pypeople",
+        console=False,
+        upx=False,
+    )
+    distribution = COLLECT(
+        executable,
+        analysis.binaries,
+        analysis.datas,
+        name="Pypeople-macos" if is_macos else "Pypeople",
+        upx=False,
+    )
+    if is_macos:
+        app = BUNDLE(
+            distribution,
+            name="Pypeople.app",
+            bundle_identifier="io.github.gitgetgot415.pypeople",
+        )

@@ -1,10 +1,10 @@
-"""Build and archive the Windows release from the project checkout."""
+"""Build and archive the standalone Windows executable."""
 
-import shutil
 import subprocess
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 
 
 def main():
@@ -34,10 +34,11 @@ def main():
                  "--workpath", str(build / "work"), "--distpath", str(output), "pypeople.spec"],
                 cwd=root, check=True,
             )
-            staged_archive = shutil.make_archive(
-                str(build / archive.stem), "zip", root_dir=output, base_dir="Pypeople",
-            )
-            Path(staged_archive).replace(archive)
+            executable = output / "Pypeople.exe"
+            staged_archive = build / archive.name
+            with ZipFile(staged_archive, "w") as release_zip:
+                release_zip.write(executable, executable.name)
+            staged_archive.replace(archive)
     except subprocess.CalledProcessError as error:
         return error.returncode
 
