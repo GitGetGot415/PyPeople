@@ -1,10 +1,9 @@
-"""Build and archive the standalone Windows executable."""
+"""Build the standalone Windows executable."""
 
 import subprocess
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from zipfile import ZipFile
 
 
 def main():
@@ -16,7 +15,7 @@ def main():
     root = dist.parent
     environment = root / ".venv" / "pypeople-build"
     python = environment / "Scripts" / "python.exe"
-    archive = dist / "PyPeople_WINDOWS.zip"
+    executable = dist / "Pypeople.exe"
 
     try:
         if not python.is_file():
@@ -34,15 +33,11 @@ def main():
                  "--workpath", str(build / "work"), "--distpath", str(output), "pypeople.spec"],
                 cwd=root, check=True,
             )
-            executable = output / "Pypeople.exe"
-            staged_archive = build / archive.name
-            with ZipFile(staged_archive, "w") as release_zip:
-                release_zip.write(executable, executable.name)
-            staged_archive.replace(archive)
+            (output / executable.name).replace(executable)
     except subprocess.CalledProcessError as error:
         return error.returncode
 
-    print(f"Release built at {archive}")
+    print(f"Release built at {executable}")
     return 0
 
 
